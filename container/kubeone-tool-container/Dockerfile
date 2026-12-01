@@ -109,6 +109,16 @@ RUN SOPS_VERSION=$(curl -w '%{url_effective}' -I -L -s -S https://github.com/moz
     install -o root -g root -m 0755 sops-v${SOPS_VERSION}.linux.amd64 /usr/local/bin/sops && \
     rm sops-*
 
+# Install the Vault CLI, latest OSS release, from the release zip. Not from the
+# HashiCorp apt repo: that package is built for a server, its postinst generates
+# a TLS private key under /opt/vault/tls and sets cap_ipc_lock on the binary,
+# which then fails with "Operation not permitted" in containers without IPC_LOCK.
+RUN VAULT_VERSION=$(curl -fsSL 'https://api.releases.hashicorp.com/v1/releases/vault/latest?license_class=oss' | jq -r '.version') && \
+    curl -fsSLO "https://releases.hashicorp.com/vault/${VAULT_VERSION}/vault_${VAULT_VERSION}_${OS}_${ARCH}.zip" && \
+    unzip -o vault_${VAULT_VERSION}_${OS}_${ARCH}.zip vault -d /usr/local/bin && \
+    rm vault_${VAULT_VERSION}_${OS}_${ARCH}.zip && \
+    vault version
+
 # Install k9s
 RUN K9S_RELEASE_URL=$(curl -Ls -o /dev/null -w %{url_effective} https://github.com/derailed/k9s/releases/latest) && \
     K9S_LATEST="${K9S_RELEASE_URL##*/}" && \

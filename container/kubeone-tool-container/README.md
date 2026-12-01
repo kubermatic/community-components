@@ -16,6 +16,9 @@ Docker Image:`quay.io/kubermatic-labs/kubeone-tooling`
 - [GCloud SDK](https://cloud.google.com/sdk/docs)
 - [fubectl](https://github.com/kubermatic/fubectl)
 - [govc](https://github.com/vmware/govmomi/tree/master/govc)
+- [Vault CLI](https://developer.hashicorp.com/vault/docs/commands)
+- [STACKIT CLI](https://github.com/stackitcloud/stackit-cli)
+- `envsubst` (gettext-base), `htpasswd` (apache2-utils)
 
 ### Makefile usage:
 
