@@ -27,6 +27,12 @@ vim
 locate
 uuid-runtime
 
+# === Templating and password hashes ===
+# envsubst fills ${VAR} placeholders in manifests and Helm values
+gettext-base
+# htpasswd creates bcrypt hashes, e.g. for Dex static passwords
+apache2-utils
+
 # === Shell, terminal, prompt cosmetics ===
 bash-completion
 zsh
@@ -62,7 +68,10 @@ python3-openstackclient
 
 # === Cloud provider CLIs ===
 azure-cli
-google-cloud-sdk
+# google-cloud-sdk is gone from the repo, google-cloud-cli replaces it
+google-cloud-cli
+# STACKIT CLI, from the STACKIT repo set up in apt-sources.sh
+stackit
 
 # === Kubernetes ===
 # NOTE: kubectl is pulled from the K8s apt repo pinned in apt-sources.sh.
