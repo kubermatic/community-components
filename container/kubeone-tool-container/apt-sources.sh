@@ -49,6 +49,13 @@ curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
 echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
   > /etc/apt/sources.list.d/google-cloud-sdk.list
 
+# --- STACKIT CLI -----------------------------------------------------------
+# https://github.com/stackitcloud/stackit-cli/blob/main/INSTALLATION.md
+curl -fsSL https://packages.stackit.cloud/keys/key.gpg \
+  | gpg --dearmor -o /usr/share/keyrings/stackit.gpg
+echo "deb [signed-by=/usr/share/keyrings/stackit.gpg] https://packages.stackit.cloud/apt/cli stackit main" \
+  > /etc/apt/sources.list.d/stackit.list
+
 # --- Kubernetes (kubectl) --------------------------------------------------
 curl -fsSL "https://pkgs.k8s.io/core:/stable:/${K8S_REPO_VERSION}/deb/Release.key" \
   | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg

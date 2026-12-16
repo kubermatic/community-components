@@ -41,5 +41,13 @@ terraform {
       source = "hashicorp/time"
       version = "0.11.1"
     }
+    stackit = {
+      source  = "stackitcloud/stackit"
+      version = "~> 0.119"
+    }
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = ">= 2.36"
+    }
   }
 }
