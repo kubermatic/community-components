@@ -1,0 +1,44 @@
+# Alert rules for the metrics of the telegraf-vsphere component (Telegraf inputs.vsphere, see ../../telegraf-vsphere/README.md).
+groups:
+- name: vsphere-telegraf
+  rules:
+  - alert: VSphereMetricsMissing
+    annotations:
+      message: No vSphere host metrics from Telegraf for 10 minutes. Check the telegraf-vsphere pod in namespace monitoring (crash loop after an invalid config, vCenter login or connectivity).
+    expr: absent(vsphere_host_runtime_connectionState_code)
+    for: 10m
+    labels:
+      severity: critical
+      service: vsphere
+  - alert: VSphereHostNotConnected
+    annotations:
+      message: ESXi host {{ $labels.esxhostname }} in cluster {{ $labels.clustername }} is not connected to the vCenter (state code {{ $value }}; 1 = disconnected, 2 = not responding, -1 = unknown).
+    expr: vsphere_host_runtime_connectionState_code != 0
+    for: 5m
+    labels:
+      severity: critical
+      service: vsphere
+  - alert: VSphereHostStatusRed
+    annotations:
+      message: The vCenter reports overall status red or gray for ESXi host {{ $labels.esxhostname }} in cluster {{ $labels.clustername }} (code {{ $value }}; 2 = red, 3 = gray, -1 = unknown).
+    expr: vsphere_host_summary_overallStatus_code >= 2 or vsphere_host_summary_overallStatus_code == -1
+    for: 10m
+    labels:
+      severity: critical
+      service: vsphere
+  - alert: VSphereHostInMaintenanceModeTooLong
+    annotations:
+      message: ESXi host {{ $labels.esxhostname }} in cluster {{ $labels.clustername }} has been in maintenance mode for more than 12 hours.
+    expr: vsphere_host_runtime_inMaintenanceMode == 1
+    for: 12h
+    labels:
+      severity: warning
+      service: vsphere
+  - alert: VSphereDatastoreAlmostFull
+    annotations:
+      message: vSphere datastore {{ $labels.dsname }} is more than 95% full ({{ $value | humanizePercentage }}).
+    expr: vsphere_datastore_disk_used_latest / vsphere_datastore_disk_capacity_latest > 0.95
+    for: 15m
+    labels:
+      severity: warning
+      service: vsphere

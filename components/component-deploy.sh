@@ -11,9 +11,10 @@ DEPLOY_RCLONE_S3_SYNCER="rclone-s3-syncer"
 DEPLOY_SGW="service-gateway"
 DEPLOY_THANOS_SEED_INGRESS="thanos-seed-ingress"
 DEPLOY_VMWARE_EXPORTER="vmware-exporter"
+DEPLOY_TELEGRAF_VSPHERE="telegraf-vsphere"
 
 if [[ $# -lt 1 ]] || [[ "$1" == "--help" ]]; then
-  echo "Usage: $(basename "$0") path/to/values1.yaml [values2.yaml ...] path/to/CHART_FOLDER ($DEPLOY_S3_SYNCER|$DEPLOY_SGW|$DEPLOY_RCLONE_S3_SYNCER|$DEPLOY_THANOS_SEED_INGRESS|$DEPLOY_VMWARE_EXPORTER)"
+  echo "Usage: $(basename "$0") path/to/values1.yaml [values2.yaml ...] path/to/CHART_FOLDER ($DEPLOY_S3_SYNCER|$DEPLOY_SGW|$DEPLOY_RCLONE_S3_SYNCER|$DEPLOY_THANOS_SEED_INGRESS|$DEPLOY_VMWARE_EXPORTER|$DEPLOY_TELEGRAF_VSPHERE)"
   exit 1
 fi
 
@@ -21,7 +22,7 @@ args=("$@")
 
 # at least 3 arguments
 if [[ ${#args[@]} -lt 3 ]] || [[ "$1" == "--help" ]]; then
-  echo "Usage: $(basename \"$0\") path/to/values1.yaml [values2.yaml ...] path/to/CHART_FOLDER ($DEPLOY_S3_SYNCER|$DEPLOY_SGW|$DEPLOY_RCLONE_S3_SYNCER|$DEPLOY_THANOS_SEED_INGRESS|$DEPLOY_VMWARE_EXPORTER)"
+  echo "Usage: $(basename \"$0\") path/to/values1.yaml [values2.yaml ...] path/to/CHART_FOLDER ($DEPLOY_S3_SYNCER|$DEPLOY_SGW|$DEPLOY_RCLONE_S3_SYNCER|$DEPLOY_THANOS_SEED_INGRESS|$DEPLOY_VMWARE_EXPORTER|$DEPLOY_TELEGRAF_VSPHERE)"
   exit 1
 fi
 
@@ -109,6 +110,10 @@ case "$DEPLOY_STACK" in
 
   "$DEPLOY_VMWARE_EXPORTER")
     deploy vmware-exporter monitoring vmware-exporter
+    ;;
+
+  "$DEPLOY_TELEGRAF_VSPHERE")
+    deploy telegraf-vsphere monitoring telegraf-vsphere
     ;;
   *)
     echo "error: no DEPLOY_STACK defined"

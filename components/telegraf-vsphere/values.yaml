@@ -1,0 +1,155 @@
+# Settings read by this wrapper chart (templates/secret.yaml).
+telegraf-vsphere:
+  grafana:
+    configmap:
+      namespace: monitoring
+      name: vsphere-telegraf-dashboard
+  vsphere:
+    host: vcenter.example.com
+    user: user@vsphere.local
+    password: na
+    insecureSkipVerify: true
+    # Recommended: number of VMs / 1500, rounded up, at most 8 (Telegraf docs).
+    collectConcurrency: 1
+    discoverConcurrency: 1
+    objectDiscoveryInterval: 300s
+    timeout: 60s
+    hostMetricInclude:
+      - cpu.usagemhz.average
+      - cpu.usage.average
+      - cpu.totalCapacity.average
+      - cpu.costop.summation
+      - cpu.ready.summation
+      - cpu.demand.average
+      - cpu.swapwait.summation
+      - mem.usage.average
+      - mem.consumed.average
+      - mem.totalCapacity.average
+      - mem.active.average
+      - mem.vmmemctl.average
+      - mem.swapinRate.average
+      - mem.swapoutRate.average
+      - mem.latency.average
+      - net.usage.average
+      - net.bytesRx.average
+      - net.bytesTx.average
+      - net.droppedRx.summation
+      - net.droppedTx.summation
+      - net.errorsRx.summation
+      - net.errorsTx.summation
+      - disk.read.average
+      - disk.write.average
+      - sys.uptime.latest
+    vmMetricInclude:
+      - cpu.usagemhz.average
+      - cpu.usage.average
+      - cpu.costop.summation
+      - cpu.ready.summation
+      - cpu.demand.average
+      - mem.usage.average
+      - mem.active.average
+      - mem.granted.average
+      - mem.vmmemctl.average
+      - mem.swapped.average
+      - net.received.average
+      - net.transmitted.average
+      - net.multicastRx.summation
+      - net.multicastTx.summation
+      - net.broadcastRx.summation
+      - net.broadcastTx.summation
+      - net.droppedRx.summation
+      - net.droppedTx.summation
+      - disk.read.average
+      - disk.write.average
+      - disk.maxTotalLatency.latest
+      - sys.uptime.latest
+    # Needs Telegraf >= 1.41.0: properties are reported once per VM object, including templates and
+    # powered-off VMs, as fields on vsphere_vm (field names use the vSphere path, e.g. runtime.powerState).
+    vmPropertyInclude:
+      - runtime.powerState
+      - summary.config.template
+    # Host properties (same mechanism, fields on vsphere_host). templates/secret.yaml converts them to numbers:
+    #   runtime.inMaintenanceMode -> runtime_inMaintenanceMode (0/1)
+    #   runtime.connectionState   -> runtime_connectionState_code (connected 0, disconnected 1, notResponding 2, other -1)
+    #   summary.overallStatus     -> summary_overallStatus_code (green 0, yellow 1, red 2, gray 3, other -1)
+    hostPropertyInclude:
+      - runtime.inMaintenanceMode
+      - runtime.connectionState
+      - summary.overallStatus
+    datastoreInstances: true
+    datastoreMetricInclude:
+      - disk.capacity.latest
+      - disk.used.latest
+      - disk.provisioned.latest
+
+# Values for the upstream telegraf chart (dependency).
+telegraf:
+  image:
+    repo: docker.io/library/telegraf
+    tag: "1.41.0-alpine"
+  # Reload the config files (incl. the wrapper Secret in telegraf.d) in the running pod when they change.
+  # The Secret is not visible to the telegraf subchart, so its checksum annotation does not cover it.
+  # "poll" is needed because Secret volumes are updated by swapping symlinks.
+  args:
+    - --watch-config
+    - poll
+  env:
+    - name: HOSTNAME
+      value: telegraf-vsphere
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
+  # A single replica would block node drains with minAvailable: 1.
+  pdb:
+    create: false
+  service:
+    enabled: false
+  containerPorts:
+    - name: metrics
+      containerPort: 9273
+  # Prometheus reads the cache of the prometheus_client output, so the generic annotation-driven job is enough.
+  podAnnotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "9273"
+    prometheus.io/path: "/metrics"
+  # The vsphere input (credentials) lives in a Secret rendered by this wrapper and is loaded from telegraf.d.
+  volumes:
+    - name: vsphere-conf
+      secret:
+        secretName: telegraf-vsphere-conf
+  mountPoints:
+    - name: vsphere-conf
+      mountPath: /etc/telegraf/telegraf.d
+      readOnly: true
+  config:
+    agent:
+      interval: "60s"
+      round_interval: true
+      metric_batch_size: 1000
+      metric_buffer_limit: 10000
+      collection_jitter: "0s"
+      flush_interval: "60s"
+      flush_jitter: "0s"
+      precision: ""
+      debug: false
+      quiet: false
+      logfile: ""
+      hostname: "$HOSTNAME"
+      omit_hostname: true
+    processors: []
+    aggregators: []
+    inputs: []
+    outputs:
+      - prometheus_client:
+          listen: ":9273"
+          expiration_interval: "180s"
+          collectors_exclude: ["gocollector", "process"]
+  metrics:
+    health:
+      enabled: false
+    internal:
+      enabled: true
+      collect_memstats: false
