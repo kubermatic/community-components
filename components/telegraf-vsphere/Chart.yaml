@@ -1,0 +1,15 @@
+apiVersion: v2
+name: telegraf-vsphere
+description: Telegraf vSphere input exposing vCenter host, VM and datastore metrics for Prometheus (alternative to vmware-exporter)
+type: application
+version: 0.1.0
+appVersion: 1.41.0
+maintainers:
+  - name: The Kubermatic Kubernetes Platform contributors
+    email: support@kubermatic.com
+# To save the dependency:
+# helm pull influxdata/telegraf --untar --version 1.8.80 --destination charts/
+dependencies:
+  - name: telegraf
+    version: 1.8.80
+    repository: https://helm.influxdata.com/

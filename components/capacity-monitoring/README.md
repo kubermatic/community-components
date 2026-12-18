@@ -45,6 +45,12 @@ Installation method: [helm chart](../vmware-exporter/Chart.yaml)
 
 Suggested rulesets: [included](prometheus-rules/vmware.yaml)
 
+Alternative exporter: [Telegraf `inputs.vsphere`](https://github.com/influxdata/telegraf/tree/master/plugins/inputs/vsphere)
+
+Installation method: [helm chart](../telegraf-vsphere/Chart.yaml)
+
+Suggested rulesets: [included](prometheus-rules/telegraf-vsphere.yaml) (alerts for the Telegraf metric names, e.g. `vsphere_host_runtime_connectionState_code`; they do not work with the vmware-exporter metrics)
+
 ### Nutanix
 
 Suggested exporter: [nutanix-exporter](https://github.com/claranet/nutanix-exporter)
